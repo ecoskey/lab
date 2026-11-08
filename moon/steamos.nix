@@ -1,50 +1,66 @@
 { config, pkgs, pkgs_unstable, inputs, ... }:
 {
-  imports = [ inputs.jovian.nixosModules.default ];
+  imports = [
+    # inputs.nixos-hardware.nixosModules.common-gpu-nvidia
+  ];
 
   hardware = {
     graphics.enable = true;
     nvidia.open = true;
+    # nvidia.prime = {
+    #   offload.enable = true;
+    #   nvidiaBusId = "PCI:8@0:0:0";
+    # };
     xone.enable = true;
     bluetooth = {
       enable = true;
-      powerOnBoot = false;
+      powerOnBoot = true;
     };
   };
 
   # User for steamos autologin. Not a member of @wheel
-  users.users."steamuser" = {
+  users.users."gamer" = {
     isNormalUser = true;
   };
 
   networking.networkmanager.enable = true;
 
   services = {
-    xserver.videoDrivers = [ "nvidia" ];
-    desktopManager.plasma6.enable = true;
-    # disable display manager for Plasma
-    displayManager.plasma-login-manager.enable = false;
-  };
-
-  jovian = {
-    steam = {
-      user = "steamuser";
+    # Enable sound with pipewire.
+    pulseaudio.enable = false;
+    pipewire = {
       enable = true;
-      autoStart = true;
-      desktopSession = "plasma";
+      alsa.enable = true;
+      alsa.support32Bit = true;
+      pulse.enable = true;
     };
-  };
 
-  programs.gamemode = {
-    enable = true;
-    settings = {
-      general = {
-        renice = 10;
+    getty.autologinUser = "gamer";
+    greetd = {
+      enable = true;
+      settings = {
+        default_session = {
+          command = "niri-session";
+          user = "gamer";
+        };
       };
     };
   };
 
-  programs.steam = {
-    enable = true;
+
+  programs = {
+    gamemode = {
+      enable = true;
+      settings = {
+        general = {
+          renice = 10;
+        };
+      };
+    };
+
+    steam = {
+      enable = true;
+      extest.enable = true;
+    };
   };
 }
