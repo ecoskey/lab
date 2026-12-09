@@ -7,9 +7,6 @@
     ../base/configuration.nix
     ./hardware-configuration.nix
     ./disk-config.nix
-    ./steamos.nix
-    ./display.nix
-    inputs.home-manager.nixosModules.default
   ];
 
   networking.hostName = "moon";
@@ -40,14 +37,6 @@
     };
   };
 
-  home-manager = {
-    useGlobalPkgs = true;
-    useUserPackages = true;
-    backupFileExtension = "bak";
-    extraSpecialArgs = { inherit inputs pkgs_unstable; };
-    users.gamer = ./gamer/home.nix;
-  };
-
   services = {
     ddclient = {
       enable = true;
@@ -62,10 +51,7 @@
 
     avahi = {
       enable = true;
-      publish = {
-        enable = true;
-        addresses = true;
-      };
+      settings.publish.publish-addresses = true;
     };
 
     caddy = {
@@ -73,12 +59,12 @@
       openFirewall = true;
       package = pkgs.caddy.withPlugins {
         plugins = [ "github.com/caddy-dns/cloudflare@v0.2.4" ];
-        hash = "sha256-xRJ5evsAJ2akg47j3Bt6YDXJOgX88B/rKNP50KSVyNY=";
+        hash = "sha256-rpvV/CHi6aqTqJbMtoSDuOUIENkhOdXwbOiXtOkJEmw=";
       };
       environmentFile = config.age.secrets.caddy_env.path;
       virtualHosts = {
         "*.lupine.computer" = {
-          # listenAddresses = [ "10.0.20.0/24" ];
+          listenAddresses = [ "10.0.20.0/24" ];
           extraConfig = ''
             tls {
               dns cloudflare {env.CF_API_TOKEN}
@@ -119,6 +105,7 @@
     };
 
     openssh.settings.AllowUsers = [ "forgejo" ];
+    # openssh.settings.AllowUsers = [ "forgejo" ];
     forgejo = {
       enable = true;
       database.type = "postgres";

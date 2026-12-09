@@ -1,3 +1,6 @@
+build HOST:
+    nixos-rebuild build --flake {{justfile_directory()}}#{{HOST}}
+
 # Test a host in a virtual machine
 vm HOST:
     nix run {{justfile_directory()}}#nixosConfigurations.{{HOST}}.config.system.build.vm
