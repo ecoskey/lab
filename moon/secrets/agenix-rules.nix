@@ -6,4 +6,5 @@ in {
   "cf_api_token.age".publicKeys = [ host ];
   "forgejo_smtp_passwd.age".publicKeys = [ host ];
   "davfs2_secrets.age".publicKeys = [ host ];
+  "immich_authentik_client_secret.age".publicKeys = [ host ];
 }

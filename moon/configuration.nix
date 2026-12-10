@@ -29,6 +29,7 @@
     caddy_env.file = ./secrets/caddy_env.age;
     cf_api_token.file = ./secrets/cf_api_token.age;
     forgejo_smtp_passwd.file = ./secrets/forgejo_smtp_passwd.age;
+    immich_authentik_client_secret.file = ./secrets/immich_authentik_client_secret.age;
 
     davfs2_secrets = {
       file = ./secrets/davfs2_secrets.age;
@@ -64,7 +65,7 @@
       environmentFile = config.age.secrets.caddy_env.path;
       virtualHosts = {
         "*.lupine.computer" = {
-          listenAddresses = [ "10.0.20.0/24" ];
+          # listenAddresses = [ "10.0.20.0/24" ];
           extraConfig = ''
             tls {
               dns cloudflare {env.CF_API_TOKEN}
@@ -158,7 +159,21 @@
       port = 2283;
       mediaLocation = "/mnt/sos/immich";
       accelerationDevices = null;
-      settings.server.externalDomain = "https://photos.lupine.computer";
+
+      settings = {
+        server.externalDomain = "https://photos.lupine.computer";
+        passwordLogin.enabled = false;
+        oauth = {
+          enabled = true;
+          autoLaunch = true;
+          autoRegister = true;
+          buttonText = "Login with Authentik";
+          issuerUrl = "https://auth.lupine.computer/application/o/immich/";
+          accountManagementUrl = "https://auth.lupine.computer/if/user/#/settings";
+          clientId = "xDqXZCCP0ZC38n1NjaAfb79P3VsYxYWwFDOLbPk0";
+          clientSecret._secret = config.age.secrets.immich_authentik_client_secret.path;
+        };
+      };
     };
   };
 
